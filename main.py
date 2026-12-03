@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
@@ -63,12 +64,7 @@ WORDS = load_words()
 
 @app.get("/")
 def home():
-    return {
-        "nama": "Kamus API",
-        "status": "aktif" if WORDS else "kamus_kosong",
-        "total_kata": len(WORDS),
-        "creator": CREATOR
-    }
+    return FileResponse(BASE_DIR / "static" / "index.html")
 
 
 @app.get("/api/health")

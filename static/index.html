@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6df">
+  <meta name="description" content="Cek kata untuk permainan sambung kata. Cari tahu apakah kata pilihanmu ada di kamus!">
+  <title>Kamus Kata — Temukan kata, lanjutkan cerita!</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #274c3a;
+      --green: #39805c;
+      --green-dark: #286347;
+      --green-soft: #dcebd4;
+      --yellow: #f5d875;
+      --cream: #fffdf1;
+      --muted: #718574;
+      --line: #e7e8d1;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 18%, #e8eed0 0, transparent 26%),
+        radial-gradient(ellipse at 90% 82%, #f6e8ac 0, transparent 28%),
+        #f8f6df;
+    }
+
+    button, input { font: inherit; }
+
+    .page {
+      position: relative;
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header, main, footer {
+      width: min(100% - 40px, 1080px);
+      margin-inline: auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 27px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 13px;
+      background: var(--yellow);
+      font-size: 1.2rem;
+      transform: rotate(-6deg);
+    }
+
+    .header-note {
+      border: 1.5px solid #d5dfc4;
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: var(--green-dark);
+      background: #ffffff9c;
+      font-size: .79rem;
+      font-weight: 800;
+    }
+
+    main {
+      display: grid;
+      flex: 1;
+      place-items: center;
+      padding-block: 30px 58px;
+    }
+
+    .hero {
+      width: min(100%, 700px);
+      text-align: center;
+    }
+
+    .mascot-wrap {
+      position: relative;
+      width: 126px;
+      margin: 0 auto 15px;
+    }
+
+    .mascot {
+      display: grid;
+      width: 112px;
+      height: 112px;
+      place-items: center;
+      border: 4px solid var(--ink);
+      border-radius: 40% 45% 43% 46%;
+      background: var(--green-soft);
+      box-shadow: 0 7px 0 #c4d7b9;
+      font-size: 4.1rem;
+      transform: rotate(-5deg);
+      animation: bob 3.2s ease-in-out infinite;
+    }
+
+    .sparkle {
+      position: absolute;
+      color: #d4a833;
+      font-size: 1.5rem;
+    }
+
+    .sparkle.one { top: 4px; right: 0; }
+    .sparkle.two { bottom: 3px; left: -3px; font-size: 1.1rem; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--green);
+      font-size: .77rem;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 650px;
+      margin: 0 auto;
+      font-size: clamp(2.35rem, 7vw, 4.35rem);
+      font-weight: 1000;
+      letter-spacing: -.075em;
+      line-height: 1.02;
+    }
+
+    h1 span {
+      position: relative;
+      z-index: 0;
+      white-space: nowrap;
+    }
+
+    h1 span::after {
+      position: absolute;
+      z-index: -1;
+      right: -3px;
+      bottom: 3px;
+      left: -3px;
+      height: 37%;
+      border-radius: 999px 40% 60% 999px;
+      background: var(--yellow);
+      content: "";
+      transform: rotate(-1.5deg);
+    }
+
+    .intro {
+      margin: 18px auto 28px;
+      color: #667b69;
+      font-size: clamp(.98rem, 2.5vw, 1.1rem);
+      line-height: 1.65;
+    }
+
+    .search-card {
+      width: min(100%, 590px);
+      margin-inline: auto;
+      padding: 10px;
+      border: 2px solid #dce3cb;
+      border-radius: 22px;
+      background: var(--cream);
+      box-shadow: 0 10px 0 #e7e6c9, 0 18px 36px #53634012;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 9px;
+    }
+
+    .search-form input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      border-radius: 14px;
+      outline: 0;
+      padding: 14px 14px;
+      color: var(--ink);
+      background: transparent;
+      font-size: 1rem;
+    }
+
+    .search-form input::placeholder { color: #a0aa96; }
+
+    .search-form input:focus-visible {
+      box-shadow: inset 0 0 0 2px #c7d9bb;
+    }
+
+    .search-form button {
+      flex: 0 0 auto;
+      border: 0;
+      border-radius: 15px;
+      padding: 0 20px;
+      color: white;
+      background: var(--green);
+      box-shadow: 0 4px 0 var(--green-dark);
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform .15s, box-shadow .15s, background .15s;
+    }
+
+    .search-form button:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .search-form button:active {
+      box-shadow: 0 1px 0 var(--green-dark);
+      transform: translateY(3px);
+    }
+
+    .search-form button:disabled {
+      cursor: wait;
+      opacity: .7;
+    }
+
+    .hint {
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .result {
+      display: none;
+      width: min(100%, 590px);
+      margin: 26px auto 0;
+      border: 2px solid #dce3cb;
+      border-radius: 20px;
+      padding: 20px;
+      background: #fffdf1e8;
+      text-align: left;
+      animation: appear .24s ease-out;
+    }
+
+    .result.visible { display: block; }
+
+    .result-heading {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .result-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--green-soft);
+      font-size: 1.45rem;
+    }
+
+    .result.not-found .result-icon,
+    .result.error .result-icon { background: #f8e9be; }
+
+    .result-label {
+      margin: 0 0 3px;
+      color: var(--muted);
+      font-size: .79rem;
+      font-weight: 800;
+    }
+
+    .result-word {
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-size: 1.4rem;
+      font-weight: 1000;
+      letter-spacing: -.04em;
+    }
+
+    .result-message {
+      margin: 14px 0 0;
+      color: #5e7563;
+      line-height: 1.55;
+    }
+
+    .result.error .result-message { color: #8e6335; }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 37px;
+      color: var(--muted);
+      font-size: .81rem;
+    }
+
+    .examples strong { color: #647563; }
+
+    .example-word {
+      border: 1px solid #d7dfc8;
+      border-radius: 999px;
+      padding: 7px 12px;
+      color: var(--green-dark);
+      background: #ffffffa6;
+      cursor: pointer;
+      font-size: .81rem;
+      font-weight: 800;
+      transition: background .15s, transform .15s;
+    }
+
+    .example-word:hover {
+      background: var(--yellow);
+      transform: translateY(-2px);
+    }
+
+    footer {
+      padding-block: 20px 24px;
+      color: #81907c;
+      font-size: .79rem;
+      text-align: center;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-7px) rotate(-2deg); }
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      header, main, footer { width: min(100% - 30px, 1080px); }
+      header { padding-block: 18px; }
+      .header-note { padding: 8px 10px; font-size: .7rem; }
+      .mascot { width: 94px; height: 94px; font-size: 3.5rem; }
+      .mascot-wrap { width: 106px; }
+      .search-card { padding: 7px; border-radius: 18px; }
+      .search-form { gap: 4px; }
+      .search-form input { padding-inline: 10px; font-size: .94rem; }
+      .search-form button { padding-inline: 14px; font-size: .9rem; }
+      .result { padding: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="/" aria-label="Kamus Kata, halaman utama">
+        <span class="brand-icon" aria-hidden="true">📖</span>
+        <span>Kamus Kata</span>
+      </a>
+      <span class="header-note">🌱 Teman main sambung kata</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="mascot-wrap" aria-hidden="true">
+          <div class="mascot">🐸</div>
+          <span class="sparkle one">✦</span>
+          <span class="sparkle two">✳</span>
+        </div>
+        <p class="eyebrow">Kamus mini untuk kata-kata hebat</p>
+        <h1 id="page-title">Kata ini ada<br>di <span>kamus?</span></h1>
+        <p class="intro">Cari tahu dulu sebelum lanjut bermain.<br>Satu kata, satu petualangan baru!</p>
+
+        <div class="search-card">
+          <form class="search-form" id="search-form">
+            <input id="word-input" name="text" type="search" maxlength="100"
+              placeholder="Contoh: apa, makan, bahagia..." autocomplete="off"
+              aria-label="Kata yang ingin dicari" required>
+            <button id="search-button" type="submit">Cari kata <span aria-hidden="true">→</span></button>
+          </form>
+        </div>
+        <p class="hint">Ketik satu kata dalam Bahasa Indonesia, lalu tekan Enter ✨</p>
+
+        <section class="result" id="result" aria-live="polite" aria-atomic="true">
+          <div class="result-heading">
+            <span class="result-icon" id="result-icon" aria-hidden="true"></span>
+            <div>
+              <p class="result-label" id="result-label"></p>
+              <h2 class="result-word" id="result-word"></h2>
+            </div>
+          </div>
+          <p class="result-message" id="result-message"></p>
+        </section>
+
+        <div class="examples" aria-label="Contoh kata untuk dicari">
+          <strong>Coba cari:</strong>
+          <button class="example-word" type="button">pelangi</button>
+          <button class="example-word" type="button">semangat</button>
+          <button class="example-word" type="button">bahagia</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>Diracik dengan 💚 untuk semua pecinta sambung kata</footer>
+  </div>
+
+  <script>
+    const form = document.querySelector("#search-form");
+    const input = document.querySelector("#word-input");
+    const button = document.querySelector("#search-button");
+    const result = document.querySelector("#result");
+    const resultIcon = document.querySelector("#result-icon");
+    const resultLabel = document.querySelector("#result-label");
+    const resultWord = document.querySelector("#result-word");
+    const resultMessage = document.querySelector("#result-message");
+
+    function showResult({ type, icon, label, word, message }) {
+      result.className = `result visible ${type}`;
+      resultIcon.textContent = icon;
+      resultLabel.textContent = label;
+      resultWord.textContent = word;
+      resultMessage.textContent = message;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+
+      if (!text) {
+        input.focus();
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Mencari...";
+
+      try {
+        const response = await fetch(`/api/kamus?text=${encodeURIComponent(text)}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          showResult({
+            type: "error",
+            icon: "💡",
+            label: "Coba kata lain",
+            word: text,
+            message: data.detail || "Kata belum bisa diperiksa. Coba lagi, ya."
+          });
+          return;
+        }
+
+        const found = data.hasil === "ADA";
+        showResult({
+          type: found ? "found" : "not-found",
+          icon: found ? "🎉" : "🌼",
+          label: found ? "Yeay, kata ini ada!" : "Belum ada di kamus",
+          word: data.kata,
+          message: found
+            ? "Kata ini bisa kamu pakai. Yuk, lanjutkan permainan!"
+            : "Kata ini belum ditemukan. Coba kata lain dan lanjut bermain!"
+        });
+      } catch {
+        showResult({
+          type: "error",
+          icon: "📡",
+          label: "Koneksi terputus",
+          word: text,
+          message: "Kamus belum bisa dihubungi. Periksa koneksi internetmu, lalu coba lagi."
+        });
+      } finally {
+        button.disabled = false;
+        button.innerHTML = 'Cari kata <span aria-hidden="true">→</span>';
+      }
+    });
+
+    document.querySelectorAll(".example-word").forEach((example) => {
+      example.addEventListener("click", () => {
+        input.value = example.textContent;
+        form.requestSubmit();
+      });
+    });
+  </script>
+</body>
+</html>
