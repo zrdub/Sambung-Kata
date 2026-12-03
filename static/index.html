@@ -413,7 +413,11 @@
 
     .copy-button .icon { width: 16px; height: 16px; }
 
-    .table-scroll { overflow-x: auto; }
+    .table-scroll {
+      max-height: min(60vh, 480px);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
 
     table {
       width: 100%;
@@ -424,6 +428,9 @@
     thead { color: #78867d; background: #f8f9f5; }
 
     th {
+      position: sticky;
+      z-index: 1;
+      top: 0;
       padding: 11px 20px;
       font-size: .71rem;
       font-weight: 900;
@@ -695,9 +702,11 @@
         <p class="search-help" id="search-help"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg><span>Hasil diperbarui otomatis saat kamu mengetik.</span></p>
         <div class="suggestions" aria-label="Contoh pencarian">
           <span>Contoh:</span>
-          <button class="suggestion" type="button" data-query="ka">ka</button>
-          <button class="suggestion" type="button" data-query="me">me</button>
-          <button class="suggestion" type="button" data-query="ber">ber</button>
+          <button class="suggestion" type="button" data-query="ks">ks</button>
+          <button class="suggestion" type="button" data-query="ox">ox</button>
+          <button class="suggestion" type="button" data-query="oi">oi</button>
+          <button class="suggestion" type="button" data-query="if">if</button>
+          <button class="suggestion" type="button" data-query="x">x</button>
         </div>
       </section>
 
