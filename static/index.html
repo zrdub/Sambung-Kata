@@ -3,357 +3,616 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f6df">
-  <meta name="description" content="Cek kata untuk permainan sambung kata. Cari tahu apakah kata pilihanmu ada di kamus!">
-  <title>Kamus Kata — Temukan kata, lanjutkan cerita!</title>
+  <meta name="theme-color" content="#f7f5ec">
+  <meta name="description" content="Jelajahi kata dari kamus Sambung Kata. Cari kata berdasarkan awalan, akhiran, atau huruf yang sama.">
+  <title>Kamus Kata — Sambung Kata</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #274c3a;
-      --green: #39805c;
-      --green-dark: #286347;
-      --green-soft: #dcebd4;
-      --yellow: #f5d875;
-      --cream: #fffdf1;
-      --muted: #718574;
-      --line: #e7e8d1;
+      --ink: #263d36;
+      --ink-soft: #52665e;
+      --muted: #829089;
+      --green: #2f765c;
+      --green-dark: #235d48;
+      --green-light: #e4f1e7;
+      --lime: #d7ed9f;
+      --peach: #ffcfad;
+      --paper: #fffefa;
+      --canvas: #f7f5ec;
+      --line: #e5e8dc;
+      --shadow: 0 12px 28px #294b3910;
       font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
     }
 
     * { box-sizing: border-box; }
 
     body {
+      min-width: 320px;
       margin: 0;
-      min-height: 100vh;
       color: var(--ink);
       background:
-        radial-gradient(ellipse at 12% 18%, #e8eed0 0, transparent 26%),
-        radial-gradient(ellipse at 90% 82%, #f6e8ac 0, transparent 28%),
-        #f8f6df;
+        radial-gradient(ellipse at 9% 4%, #e8efd9 0, transparent 26rem),
+        radial-gradient(ellipse at 96% 28%, #fae9d8 0, transparent 24rem),
+        var(--canvas);
     }
 
     button, input { font: inherit; }
+    button { color: inherit; }
+    [hidden] { display: none !important; }
 
-    .page {
-      position: relative;
-      display: flex;
-      min-height: 100vh;
-      flex-direction: column;
-      overflow: hidden;
+    .icon {
+      display: block;
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
     }
 
-    header, main, footer {
-      width: min(100% - 40px, 1080px);
+    .shell {
+      width: min(1120px, calc(100% - 48px));
       margin-inline: auto;
     }
 
-    header {
+    .topbar {
       display: flex;
+      min-height: 82px;
       align-items: center;
       justify-content: space-between;
-      padding-block: 27px;
+      gap: 20px;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      color: var(--ink);
-      font-size: 1.15rem;
-      font-weight: 900;
-      letter-spacing: -.04em;
+      gap: 12px;
+      color: inherit;
       text-decoration: none;
     }
 
-    .brand-icon {
+    .brand-mark {
       display: grid;
-      width: 38px;
-      height: 38px;
+      width: 46px;
+      height: 46px;
       place-items: center;
       border: 2px solid var(--ink);
-      border-radius: 13px;
-      background: var(--yellow);
-      font-size: 1.2rem;
-      transform: rotate(-6deg);
+      border-radius: 16px 13px 15px 12px;
+      background: var(--lime);
+      box-shadow: 0 4px 0 #bdd382;
+      transform: rotate(-4deg);
     }
 
-    .header-note {
-      border: 1.5px solid #d5dfc4;
+    .brand-mark .icon { width: 25px; height: 25px; }
+
+    .brand-copy { display: grid; gap: 2px; }
+    .brand-name { font-size: 1.05rem; font-weight: 1000; letter-spacing: -.04em; }
+    .brand-caption { color: var(--muted); font-size: .75rem; font-weight: 700; }
+
+    .dictionary-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #dfe5d6;
       border-radius: 999px;
-      padding: 9px 14px;
+      padding: 9px 13px;
       color: var(--green-dark);
-      background: #ffffff9c;
+      background: #ffffffa8;
       font-size: .79rem;
       font-weight: 800;
     }
 
-    main {
-      display: grid;
-      flex: 1;
-      place-items: center;
-      padding-block: 30px 58px;
-    }
+    .dictionary-count .icon { width: 16px; height: 16px; }
+
+    main { padding-block: 22px 64px; }
 
     .hero {
-      width: min(100%, 700px);
-      text-align: center;
-    }
-
-    .mascot-wrap {
       position: relative;
-      width: 126px;
-      margin: 0 auto 15px;
-    }
-
-    .mascot {
       display: grid;
-      width: 112px;
-      height: 112px;
-      place-items: center;
-      border: 4px solid var(--ink);
-      border-radius: 40% 45% 43% 46%;
-      background: var(--green-soft);
-      box-shadow: 0 7px 0 #c4d7b9;
-      font-size: 4.1rem;
-      transform: rotate(-5deg);
-      animation: bob 3.2s ease-in-out infinite;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      align-items: center;
+      gap: 24px;
+      min-height: 246px;
+      overflow: hidden;
+      border: 2px solid #344d40;
+      border-radius: 30px 25px 32px 24px;
+      padding: 34px clamp(24px, 5vw, 58px);
+      color: #fffdf2;
+      background: var(--green);
+      box-shadow: 0 8px 0 #dce5d2, 0 18px 34px #294b3914;
     }
 
-    .sparkle {
+    .hero::before, .hero::after {
       position: absolute;
-      color: #d4a833;
-      font-size: 1.5rem;
+      border: 1px solid #ffffff20;
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
     }
 
-    .sparkle.one { top: 4px; right: 0; }
-    .sparkle.two { bottom: 3px; left: -3px; font-size: 1.1rem; }
+    .hero::before { width: 260px; height: 260px; right: 118px; top: -176px; }
+    .hero::after { width: 330px; height: 330px; right: -210px; bottom: -240px; }
 
-    .eyebrow {
-      margin: 0 0 12px;
-      color: var(--green);
-      font-size: .77rem;
+    .hero-copy { position: relative; z-index: 1; }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 13px;
+      color: #e1efc9;
+      font-size: .73rem;
       font-weight: 900;
-      letter-spacing: .14em;
+      letter-spacing: .13em;
       text-transform: uppercase;
     }
 
+    .hero-kicker .icon { width: 16px; height: 16px; }
+
     h1 {
-      max-width: 650px;
-      margin: 0 auto;
-      font-size: clamp(2.35rem, 7vw, 4.35rem);
+      max-width: 610px;
+      margin: 0;
+      font-size: clamp(2.2rem, 5vw, 3.65rem);
       font-weight: 1000;
       letter-spacing: -.075em;
-      line-height: 1.02;
+      line-height: 1.03;
     }
 
     h1 span {
-      position: relative;
-      z-index: 0;
-      white-space: nowrap;
-    }
-
-    h1 span::after {
-      position: absolute;
-      z-index: -1;
-      right: -3px;
-      bottom: 3px;
-      left: -3px;
-      height: 37%;
-      border-radius: 999px 40% 60% 999px;
-      background: var(--yellow);
-      content: "";
+      display: inline-block;
+      color: var(--lime);
       transform: rotate(-1.5deg);
     }
 
-    .intro {
-      margin: 18px auto 28px;
-      color: #667b69;
-      font-size: clamp(.98rem, 2.5vw, 1.1rem);
+    .hero-description {
+      max-width: 510px;
+      margin: 14px 0 0;
+      color: #e1eee6;
+      font-size: .98rem;
       line-height: 1.65;
     }
 
-    .search-card {
-      width: min(100%, 590px);
-      margin-inline: auto;
-      padding: 10px;
-      border: 2px solid #dce3cb;
+    .mascot {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: 168px;
+      height: 168px;
+      place-items: center;
+      justify-self: center;
+      border: 2px solid #334d40;
+      border-radius: 48% 48% 43% 46%;
+      background: #f5d894;
+      box-shadow: 0 8px 0 #d7ba78;
+      transform: rotate(4deg);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .mascot svg { width: 138px; height: 138px; }
+
+    .search-panel {
+      position: relative;
+      z-index: 2;
+      margin-top: -22px;
+      border: 1px solid var(--line);
       border-radius: 22px;
-      background: var(--cream);
-      box-shadow: 0 10px 0 #e7e6c9, 0 18px 36px #53634012;
+      padding: 18px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 13px;
+      border-radius: 14px;
+      padding: 5px;
+      background: #f0f2eb;
+    }
+
+    .mode-button, .sort-button, .page-button, .copy-button {
+      display: inline-flex;
+      min-height: 40px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 850;
+      transition: background .16s, color .16s, transform .16s, border-color .16s;
+    }
+
+    .mode-button:hover, .sort-button:hover, .page-button:hover, .copy-button:hover {
+      transform: translateY(-1px);
+    }
+
+    .mode-button[aria-pressed="true"] {
+      border-color: #d9e7d5;
+      color: var(--green-dark);
+      background: white;
+      box-shadow: 0 2px 6px #294b3910;
     }
 
     .search-form {
       display: flex;
-      gap: 9px;
+      min-height: 58px;
+      align-items: center;
+      gap: 11px;
+      border: 2px solid #dce4d6;
+      border-radius: 15px;
+      padding: 6px 7px 6px 15px;
+      background: #fff;
+      transition: border-color .16s, box-shadow .16s;
     }
+
+    .search-form:focus-within {
+      border-color: #7bac83;
+      box-shadow: 0 0 0 4px #dcebdc;
+    }
+
+    .search-icon { flex: 0 0 auto; color: var(--green); }
 
     .search-form input {
       width: 100%;
       min-width: 0;
       border: 0;
-      border-radius: 14px;
       outline: 0;
-      padding: 14px 14px;
       color: var(--ink);
       background: transparent;
       font-size: 1rem;
     }
 
-    .search-form input::placeholder { color: #a0aa96; }
+    .search-form input::placeholder { color: #9aa59c; }
 
-    .search-form input:focus-visible {
-      box-shadow: inset 0 0 0 2px #c7d9bb;
-    }
-
-    .search-form button {
-      flex: 0 0 auto;
-      border: 0;
-      border-radius: 15px;
-      padding: 0 20px;
-      color: white;
-      background: var(--green);
-      box-shadow: 0 4px 0 var(--green-dark);
-      cursor: pointer;
-      font-weight: 900;
-      transition: transform .15s, box-shadow .15s, background .15s;
-    }
-
-    .search-form button:hover {
-      background: var(--green-dark);
-      transform: translateY(-1px);
-    }
-
-    .search-form button:active {
-      box-shadow: 0 1px 0 var(--green-dark);
-      transform: translateY(3px);
-    }
-
-    .search-form button:disabled {
-      cursor: wait;
-      opacity: .7;
-    }
-
-    .hint {
-      margin: 13px 0 0;
-      color: var(--muted);
-      font-size: .83rem;
-    }
-
-    .result {
-      display: none;
-      width: min(100%, 590px);
-      margin: 26px auto 0;
-      border: 2px solid #dce3cb;
-      border-radius: 20px;
-      padding: 20px;
-      background: #fffdf1e8;
-      text-align: left;
-      animation: appear .24s ease-out;
-    }
-
-    .result.visible { display: block; }
-
-    .result-heading {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .result-icon {
+    .clear-button {
       display: grid;
-      width: 46px;
-      height: 46px;
+      width: 34px;
+      height: 34px;
       flex: 0 0 auto;
       place-items: center;
-      border-radius: 15px;
-      background: var(--green-soft);
-      font-size: 1.45rem;
-    }
-
-    .result.not-found .result-icon,
-    .result.error .result-icon { background: #f8e9be; }
-
-    .result-label {
-      margin: 0 0 3px;
+      border: 0;
+      border-radius: 9px;
       color: var(--muted);
-      font-size: .79rem;
-      font-weight: 800;
+      background: transparent;
+      cursor: pointer;
     }
 
-    .result-word {
-      margin: 0;
-      overflow-wrap: anywhere;
-      font-size: 1.4rem;
-      font-weight: 1000;
-      letter-spacing: -.04em;
+    .clear-button:hover { color: var(--ink); background: #f1f3ed; }
+
+    .submit-button {
+      display: inline-flex;
+      min-height: 44px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--green-dark);
+      border-radius: 11px;
+      padding: 0 17px;
+      color: white;
+      background: var(--green);
+      box-shadow: 0 3px 0 var(--green-dark);
+      cursor: pointer;
+      font-size: .86rem;
+      font-weight: 900;
+      transition: transform .15s, box-shadow .15s;
     }
 
-    .result-message {
-      margin: 14px 0 0;
-      color: #5e7563;
-      line-height: 1.55;
+    .submit-button:hover { transform: translateY(-1px); }
+    .submit-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--green-dark); }
+    .submit-button:disabled { cursor: wait; opacity: .7; }
+    .submit-button .icon { width: 17px; height: 17px; }
+
+    .search-help {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 11px 2px 0;
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.5;
     }
 
-    .result.error .result-message { color: #8e6335; }
+    .search-help .icon { width: 15px; height: 15px; }
 
-    .examples {
+    .suggestions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      gap: 9px;
-      margin-top: 37px;
+      gap: 8px;
+      margin-top: 13px;
       color: var(--muted);
-      font-size: .81rem;
-    }
-
-    .examples strong { color: #647563; }
-
-    .example-word {
-      border: 1px solid #d7dfc8;
-      border-radius: 999px;
-      padding: 7px 12px;
-      color: var(--green-dark);
-      background: #ffffffa6;
-      cursor: pointer;
-      font-size: .81rem;
+      font-size: .77rem;
       font-weight: 800;
-      transition: background .15s, transform .15s;
     }
 
-    .example-word:hover {
-      background: var(--yellow);
-      transform: translateY(-2px);
+    .suggestion {
+      border: 1px solid #dfe6d9;
+      border-radius: 999px;
+      padding: 6px 11px;
+      color: var(--green-dark);
+      background: #f8faf4;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 850;
     }
 
-    footer {
-      padding-block: 20px 24px;
-      color: #81907c;
-      font-size: .79rem;
+    .suggestion:hover { border-color: #bad1b8; background: var(--green-light); }
+
+    .results {
+      margin-top: 30px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .results-head {
+      display: flex;
+      min-height: 70px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .results-title-wrap { min-width: 0; }
+    .results-title { margin: 0; font-size: 1rem; font-weight: 950; letter-spacing: -.025em; }
+    .results-meta { margin: 4px 0 0; color: var(--muted); font-size: .77rem; }
+
+    .results-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .sort-control {
+      display: inline-flex;
+      min-height: 36px;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #dfe5dc;
+      border-radius: 10px;
+      padding: 0 8px;
+      color: var(--green-dark);
+      background: #fff;
+    }
+
+    .sort-control .icon { width: 15px; height: 15px; }
+
+    .sort-control select {
+      max-width: 116px;
+      border: 0;
+      outline: 0;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+      font-size: .73rem;
+      font-weight: 850;
+    }
+
+    .copy-button {
+      min-height: 36px;
+      flex: 0 0 auto;
+      border-color: #d9e4d7;
+      padding-inline: 11px;
+      color: var(--green-dark);
+      background: #f8faf5;
+      font-size: .76rem;
+    }
+
+    .copy-button .icon { width: 16px; height: 16px; }
+
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead { color: #78867d; background: #f8f9f5; }
+
+    th {
+      padding: 11px 20px;
+      font-size: .71rem;
+      font-weight: 900;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 12px 20px;
+      border-top: 1px solid #eef0e9;
+      font-size: .88rem;
+    }
+
+    tbody tr:hover { background: #fbfcf8; }
+    .column-number { width: 78px; color: #98a39a; font-variant-numeric: tabular-nums; }
+    .column-length { width: 150px; color: var(--muted); }
+
+    .word-cell {
+      color: var(--ink);
+      font-size: .95rem;
+      font-weight: 900;
+      letter-spacing: .01em;
+    }
+
+    .matched {
+      border-radius: 4px;
+      padding-inline: 1px;
+      color: var(--green-dark);
+      background: #e1f1b9;
+    }
+
+    .word-length {
+      display: inline-flex;
+      min-width: 30px;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      color: #64746a;
+      background: #f0f2eb;
+      font-size: .72rem;
+      font-weight: 850;
+    }
+
+    .empty-state {
+      display: grid;
+      min-height: 210px;
+      place-content: center;
+      justify-items: center;
+      padding: 26px;
       text-align: center;
     }
 
-    @keyframes bob {
-      0%, 100% { transform: translateY(0) rotate(-5deg); }
-      50% { transform: translateY(-7px) rotate(-2deg); }
+    .empty-illustration {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 1px solid #dce8d6;
+      border-radius: 18px;
+      color: var(--green);
+      background: #eff5e9;
     }
 
-    @keyframes appear {
-      from { opacity: 0; transform: translateY(7px); }
-      to { opacity: 1; transform: translateY(0); }
+    .empty-illustration .icon { width: 25px; height: 25px; }
+    .empty-title { margin: 13px 0 4px; font-size: .95rem; font-weight: 950; }
+    .empty-copy { max-width: 340px; margin: 0; color: var(--muted); font-size: .81rem; line-height: 1.55; }
+
+    .results-status {
+      padding: 22px;
+      color: var(--muted);
+      font-size: .85rem;
+      text-align: center;
     }
 
-    @media (max-width: 520px) {
-      header, main, footer { width: min(100% - 30px, 1080px); }
-      header { padding-block: 18px; }
-      .header-note { padding: 8px 10px; font-size: .7rem; }
-      .mascot { width: 94px; height: 94px; font-size: 3.5rem; }
-      .mascot-wrap { width: 106px; }
-      .search-card { padding: 7px; border-radius: 18px; }
-      .search-form { gap: 4px; }
-      .search-form input { padding-inline: 10px; font-size: .94rem; }
-      .search-form button { padding-inline: 14px; font-size: .9rem; }
-      .result { padding: 16px; }
+    .results-status.error { color: #a64c38; }
+
+    .pagination {
+      display: flex;
+      min-height: 60px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid var(--line);
+      padding: 10px 18px;
+    }
+
+    .page-summary { color: var(--muted); font-size: .76rem; }
+    .page-actions { display: flex; gap: 7px; }
+
+    .page-button {
+      min-height: 34px;
+      border-color: #e0e5dc;
+      padding-inline: 10px;
+      background: white;
+      font-size: .75rem;
+    }
+
+    .page-button:disabled { cursor: not-allowed; opacity: .42; transform: none; }
+    .page-button .icon { width: 15px; height: 15px; }
+
+    .info-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .info-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #ffffffb8;
+    }
+
+    .info-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 13px;
+      color: var(--green);
+      background: var(--green-light);
+    }
+
+    .info-icon .icon { width: 19px; height: 19px; }
+    .info-title { margin: 0; font-size: .79rem; font-weight: 900; }
+    .info-copy { margin: 3px 0 0; color: var(--muted); font-size: .7rem; line-height: 1.4; }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 1px solid #e6e8df;
+      padding-block: 20px 26px;
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .footer-brand { color: var(--ink-soft); font-weight: 900; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(4deg); }
+      50% { transform: translateY(-6px) rotate(1deg); }
+    }
+
+    @media (max-width: 720px) {
+      .shell { width: min(100% - 30px, 1120px); }
+      .hero { grid-template-columns: minmax(0, 1fr) 140px; min-height: 220px; padding: 27px 25px; }
+      .mascot { width: 130px; height: 130px; }
+      .mascot svg { width: 110px; height: 110px; }
+      .column-length { width: 100px; }
+      th, td { padding-inline: 14px; }
+    }
+
+    @media (max-width: 540px) {
+      .topbar { min-height: 70px; }
+      .dictionary-count { gap: 6px; padding: 8px 10px; font-size: .7rem; }
+      main { padding-top: 14px; }
+      .hero { grid-template-columns: minmax(0, 1fr) 85px; gap: 8px; min-height: 205px; border-radius: 24px; padding: 24px 18px; }
+      .hero-kicker { font-size: .62rem; }
+      h1 { font-size: clamp(2rem, 9vw, 2.8rem); }
+      .hero-description { margin-top: 10px; font-size: .84rem; }
+      .mascot { width: 92px; height: 92px; border-radius: 30px; }
+      .mascot svg { width: 78px; height: 78px; }
+      .search-panel { margin-top: -15px; border-radius: 18px; padding: 12px; }
+      .mode-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+      .mode-button { min-height: 36px; font-size: .76rem; }
+      .search-form { min-height: 54px; gap: 6px; padding-left: 10px; }
+      .search-form input { font-size: .89rem; }
+      .submit-button { min-height: 40px; gap: 5px; padding-inline: 10px; font-size: .76rem; }
+      .submit-button .icon { width: 15px; height: 15px; }
+      .search-help { font-size: .71rem; }
+      .suggestions { gap: 6px; }
+      .results { margin-top: 22px; border-radius: 17px; }
+      .results-head { padding: 12px 13px; }
+      .results-title { font-size: .92rem; }
+      .copy-button { min-height: 33px; gap: 5px; padding-inline: 8px; font-size: .69rem; }
+      th { font-size: .65rem; }
+      th, td { padding: 11px 12px; }
+      .column-number { width: 48px; }
+      .column-length { width: 90px; }
+      .info-strip { grid-template-columns: 1fr; gap: 8px; }
+      .info-card { padding: 11px; }
+      footer { align-items: flex-start; flex-direction: column; gap: 5px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -367,134 +626,351 @@
   </style>
 </head>
 <body>
-  <div class="page">
-    <header>
-      <a class="brand" href="/" aria-label="Kamus Kata, halaman utama">
-        <span class="brand-icon" aria-hidden="true">📖</span>
-        <span>Kamus Kata</span>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-library" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M10 9h.01M13 9h.01M16 9h.01M7 12h.01M10 12h.01M13 12h.01M16 12h.01M8 15h8"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 5v14M4 9l4-4 4 4M16 19V5m-4 4 4-4 4 4"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M10.8 7.5v6.6M7.5 10.8h6.6"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 16.5 16.5 3 21 7.5 7.5 21zM12 7.5l4.5 4.5M9 10.5l2 2M6 13.5l2 2M15 4.5l4.5 4.5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-3.7-.8L4 20l1.5-3.3A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7z"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Sambung Kata, beranda">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+        <span class="brand-copy">
+          <span class="brand-name">Sambung Kata</span>
+          <span class="brand-caption">Kamus untuk teman bermain</span>
+        </span>
       </a>
-      <span class="header-note">🌱 Teman main sambung kata</span>
+      <div class="dictionary-count" aria-live="polite">
+        <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+        <span id="dictionary-count">Memuat kamus...</span>
+      </div>
     </header>
 
     <main>
       <section class="hero" aria-labelledby="page-title">
-        <div class="mascot-wrap" aria-hidden="true">
-          <div class="mascot">🐸</div>
-          <span class="sparkle one">✦</span>
-          <span class="sparkle two">✳</span>
+        <div class="hero-copy">
+          <p class="hero-kicker"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Temukan kata berikutnya</p>
+          <h1 id="page-title">Cari kata,<br><span>lanjutkan cerita.</span></h1>
+          <p class="hero-description">Jelajahi koleksi kata untuk permainanmu. Ketik beberapa huruf, lalu temukan kata yang cocok.</p>
         </div>
-        <p class="eyebrow">Kamus mini untuk kata-kata hebat</p>
-        <h1 id="page-title">Kata ini ada<br>di <span>kamus?</span></h1>
-        <p class="intro">Cari tahu dulu sebelum lanjut bermain.<br>Satu kata, satu petualangan baru!</p>
-
-        <div class="search-card">
-          <form class="search-form" id="search-form">
-            <input id="word-input" name="text" type="search" maxlength="100"
-              placeholder="Contoh: apa, makan, bahagia..." autocomplete="off"
-              aria-label="Kata yang ingin dicari" required>
-            <button id="search-button" type="submit">Cari kata <span aria-hidden="true">→</span></button>
-          </form>
+        <div class="mascot" aria-hidden="true">
+          <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M38 52c0-11 9-20 20-20 8 0 15 5 18 12 3-2 7-3 11-3s8 1 11 3c3-7 10-12 18-12 11 0 20 9 20 20v17c8 8 13 19 13 31 0 24-21 43-47 43H69c-26 0-47-19-47-43 0-12 6-23 16-31z" fill="#85C98D" stroke="#30483C" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M51 53c0-7 5-12 12-12s12 5 12 12v8H51zM85 61v-8c0-7 5-12 12-12s12 5 12 12v8" fill="#FFF9E8" stroke="#30483C" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="63" cy="53" r="4" fill="#30483C"/><circle cx="97" cy="53" r="4" fill="#30483C"/>
+            <path d="M71 79c3-3 7-4 11-4s8 1 11 4" stroke="#30483C" stroke-width="4" stroke-linecap="round"/>
+            <path d="M57 98c5 7 13 11 23 11s18-4 23-11" stroke="#30483C" stroke-width="4" stroke-linecap="round"/>
+            <path d="M42 126c8 8 20 13 34 14M118 126c-8 8-20 13-34 14" stroke="#30483C" stroke-width="4" stroke-linecap="round"/>
+            <path d="M123 76c8-8 15-10 21-8-2 8-7 14-16 17M37 76c-8-8-15-10-21-8 2 8 7 14 16 17" fill="#D7ED9F" stroke="#30483C" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
         </div>
-        <p class="hint">Ketik satu kata dalam Bahasa Indonesia, lalu tekan Enter ✨</p>
+      </section>
 
-        <section class="result" id="result" aria-live="polite" aria-atomic="true">
-          <div class="result-heading">
-            <span class="result-icon" id="result-icon" aria-hidden="true"></span>
-            <div>
-              <p class="result-label" id="result-label"></p>
-              <h2 class="result-word" id="result-word"></h2>
-            </div>
+      <section class="search-panel" aria-label="Pencarian kata">
+        <div class="mode-switch" role="group" aria-label="Jenis pencarian">
+          <button class="mode-button" type="button" data-mode="prefix" aria-pressed="true">Awalan</button>
+          <button class="mode-button" type="button" data-mode="suffix" aria-pressed="false">Akhiran</button>
+          <button class="mode-button" type="button" data-mode="contains" aria-pressed="false">Mengandung</button>
+          <button class="mode-button" type="button" data-mode="both" aria-pressed="false">Awal + akhir</button>
+        </div>
+        <form class="search-form" id="search-form">
+          <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="word-input" name="text" type="search" maxlength="100" placeholder="Ketik 1–100 huruf, misalnya: kata" autocomplete="off" aria-label="Huruf atau kata yang dicari" required>
+          <button class="clear-button" id="clear-button" type="button" aria-label="Hapus pencarian" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <button class="submit-button" id="search-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Cari kata</span></button>
+        </form>
+        <p class="search-help" id="search-help"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg><span>Cari semua kata yang diawali huruf yang kamu masukkan.</span></p>
+        <div class="suggestions" aria-label="Contoh pencarian">
+          <span>Contoh:</span>
+          <button class="suggestion" type="button" data-query="ka">ka</button>
+          <button class="suggestion" type="button" data-query="me">me</button>
+          <button class="suggestion" type="button" data-query="ber">ber</button>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-head">
+          <div class="results-title-wrap">
+            <h2 class="results-title" id="results-title">Kata yang cocok</h2>
+            <p class="results-meta" id="results-meta">Masukkan huruf untuk melihat hasil dari kamus.</p>
           </div>
-          <p class="result-message" id="result-message"></p>
-        </section>
-
-        <div class="examples" aria-label="Contoh kata untuk dicari">
-          <strong>Coba cari:</strong>
-          <button class="example-word" type="button">pelangi</button>
-          <button class="example-word" type="button">semangat</button>
-          <button class="example-word" type="button">bahagia</button>
+          <div class="results-actions">
+            <label class="sort-control" aria-label="Urutkan hasil">
+              <svg class="icon" aria-hidden="true"><use href="#i-sort"/></svg>
+              <select id="sort-select">
+                <option value="az">A–Z</option>
+                <option value="shortest">Terpendek</option>
+                <option value="longest">Terpanjang</option>
+              </select>
+            </label>
+            <button class="copy-button" id="copy-button" type="button" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Salin halaman</span>
+            </button>
+          </div>
         </div>
+        <div id="empty-state" class="empty-state">
+          <span class="empty-illustration"><svg class="icon" aria-hidden="true"><use href="#i-lens"/></svg></span>
+          <p class="empty-title">Kata-kata menunggu ditemukan</p>
+          <p class="empty-copy">Mulai dengan mengetik beberapa huruf. Daftar kata yang cocok akan muncul di sini.</p>
+        </div>
+        <p class="results-status" id="results-status" role="status" hidden></p>
+        <div class="table-scroll" id="table-wrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" class="column-number">No.</th>
+                <th scope="col">Kata</th>
+                <th scope="col" class="column-length">Jumlah huruf</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+        <nav class="pagination" id="pagination" aria-label="Navigasi hasil" hidden>
+          <span class="page-summary" id="page-summary"></span>
+          <div class="page-actions">
+            <button class="page-button" id="previous-button" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg><span>Sebelumnya</span>
+            </button>
+            <button class="page-button" id="next-button" type="button">
+              <span>Berikutnya</span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+            </button>
+          </div>
+        </nav>
+      </section>
+
+      <section class="info-strip" aria-label="Tentang pencarian">
+        <article class="info-card">
+          <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-lens"/></svg></span>
+          <div><h3 class="info-title">Pencarian fleksibel</h3><p class="info-copy">Temukan kata dari awal, akhir, atau bagian tengah.</p></div>
+        </article>
+        <article class="info-card">
+          <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-ruler"/></svg></span>
+          <div><h3 class="info-title">Urutkan sesukamu</h3><p class="info-copy">Pilih urutan alfabet atau panjang kata.</p></div>
+        </article>
+        <article class="info-card">
+          <span class="info-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+          <div><h3 class="info-title">Bersumber dari kamus</h3><p class="info-copy">Hasil diambil langsung dari daftar kata Sambung Kata.</p></div>
+        </article>
       </section>
     </main>
 
-    <footer>Diracik dengan 💚 untuk semua pecinta sambung kata</footer>
+    <footer>
+      <span class="footer-brand">Sambung Kata</span>
+      <span>Temukan kata yang tepat, lalu lanjutkan permainan.</span>
+    </footer>
   </div>
 
   <script>
+    const PAGE_SIZE = 100;
     const form = document.querySelector("#search-form");
     const input = document.querySelector("#word-input");
-    const button = document.querySelector("#search-button");
-    const result = document.querySelector("#result");
-    const resultIcon = document.querySelector("#result-icon");
-    const resultLabel = document.querySelector("#result-label");
-    const resultWord = document.querySelector("#result-word");
-    const resultMessage = document.querySelector("#result-message");
+    const clearButton = document.querySelector("#clear-button");
+    const searchButton = document.querySelector("#search-button");
+    const modeButtons = [...document.querySelectorAll(".mode-button")];
+    const searchHelp = document.querySelector("#search-help span");
+    const resultsMeta = document.querySelector("#results-meta");
+    const resultsStatus = document.querySelector("#results-status");
+    const emptyState = document.querySelector("#empty-state");
+    const tableWrap = document.querySelector("#table-wrap");
+    const resultsBody = document.querySelector("#results-body");
+    const pagination = document.querySelector("#pagination");
+    const pageSummary = document.querySelector("#page-summary");
+    const previousButton = document.querySelector("#previous-button");
+    const nextButton = document.querySelector("#next-button");
+    const copyButton = document.querySelector("#copy-button");
+    const dictionaryCount = document.querySelector("#dictionary-count");
+    const sortSelect = document.querySelector("#sort-select");
 
-    function showResult({ type, icon, label, word, message }) {
-      result.className = `result visible ${type}`;
-      resultIcon.textContent = icon;
-      resultLabel.textContent = label;
-      resultWord.textContent = word;
-      resultMessage.textContent = message;
+    const modeDescriptions = {
+      prefix: "Cari semua kata yang diawali huruf yang kamu masukkan.",
+      suffix: "Cari semua kata yang diakhiri huruf yang kamu masukkan.",
+      contains: "Cari semua kata yang memiliki huruf tersebut di bagian mana pun.",
+      both: "Cari kata yang diawali sekaligus diakhiri dengan teks yang sama."
+    };
+
+    const state = { mode: "prefix", sort: "az", query: "", offset: 0, total: 0, results: [] };
+
+    function setStatus(message, isError = false) {
+      resultsStatus.textContent = message;
+      resultsStatus.classList.toggle("error", isError);
+      resultsStatus.hidden = false;
+      emptyState.hidden = true;
+      tableWrap.hidden = true;
+      pagination.hidden = true;
+      copyButton.hidden = true;
     }
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const text = input.value.trim();
+    function escapeHTML(value) {
+      return value.replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
 
-      if (!text) {
-        input.focus();
+    function highlightedWord(word) {
+      const safeWord = escapeHTML(word);
+      const safeQuery = escapeHTML(state.query);
+      const index = word.indexOf(state.query);
+      if (index < 0 || !state.query) return safeWord;
+      return `${escapeHTML(word.slice(0, index))}<mark class="matched">${safeQuery}</mark>${escapeHTML(word.slice(index + state.query.length))}`;
+    }
+
+    function updateView(data) {
+      state.total = data.total;
+      state.results = data.hasil;
+      resultsStatus.hidden = true;
+      emptyState.hidden = data.total !== 0;
+      tableWrap.hidden = data.total === 0;
+      pagination.hidden = data.total <= PAGE_SIZE;
+      copyButton.hidden = data.hasil.length === 0;
+      resultsMeta.textContent = `${data.total.toLocaleString("id-ID")} kata ditemukan untuk “${state.query}”.`;
+
+      if (data.total === 0) {
+        emptyState.querySelector(".empty-title").textContent = "Belum ada kata yang cocok";
+        emptyState.querySelector(".empty-copy").textContent = "Coba teks lain atau pilih jenis pencarian yang berbeda.";
         return;
       }
 
-      button.disabled = true;
-      button.textContent = "Mencari...";
+      emptyState.querySelector(".empty-title").textContent = "Kata-kata menunggu ditemukan";
+      emptyState.querySelector(".empty-copy").textContent = "Mulai dengan mengetik beberapa huruf. Daftar kata yang cocok akan muncul di sini.";
+      const firstNumber = state.offset + 1;
+      resultsBody.innerHTML = data.hasil.map((word, index) => `
+        <tr>
+          <td class="column-number">${firstNumber + index}</td>
+          <td class="word-cell">${highlightedWord(word)}</td>
+          <td class="column-length"><span class="word-length">${[...word].length}</span></td>
+        </tr>`).join("");
+
+      const lastNumber = Math.min(state.offset + data.hasil.length, data.total);
+      pageSummary.textContent = `Menampilkan ${firstNumber}–${lastNumber} dari ${data.total.toLocaleString("id-ID")}`;
+      previousButton.disabled = state.offset === 0;
+      nextButton.disabled = lastNumber >= data.total;
+    }
+
+    async function search(offset = 0) {
+      const query = input.value.trim();
+      if (!query) {
+        state.query = "";
+        state.offset = 0;
+        resultsMeta.textContent = "Masukkan huruf untuk melihat hasil dari kamus.";
+        resultsStatus.hidden = true;
+        emptyState.hidden = false;
+        tableWrap.hidden = true;
+        pagination.hidden = true;
+        copyButton.hidden = true;
+        emptyState.querySelector(".empty-title").textContent = "Kata-kata menunggu ditemukan";
+        emptyState.querySelector(".empty-copy").textContent = "Mulai dengan mengetik beberapa huruf. Daftar kata yang cocok akan muncul di sini.";
+        return;
+      }
+
+      state.query = query.normalize("NFC").toLocaleLowerCase("id-ID");
+      state.offset = offset;
+      searchButton.disabled = true;
+      searchButton.querySelector("span").textContent = "Mencari...";
+      setStatus("Sedang mencari kata...");
+
+      const params = new URLSearchParams({
+        text: query,
+        mode: state.mode,
+        sort: state.sort,
+        limit: String(PAGE_SIZE),
+        offset: String(offset)
+      });
 
       try {
-        const response = await fetch(`/api/kamus?text=${encodeURIComponent(text)}`);
+        const response = await fetch(`/api/kamus/cari?${params}`);
         const data = await response.json();
-
         if (!response.ok) {
-          showResult({
-            type: "error",
-            icon: "💡",
-            label: "Coba kata lain",
-            word: text,
-            message: data.detail || "Kata belum bisa diperiksa. Coba lagi, ya."
-          });
+          setStatus(data.detail || "Pencarian gagal. Silakan coba lagi.", true);
+          resultsMeta.textContent = "Periksa teks pencarianmu.";
           return;
         }
-
-        const found = data.hasil === "ADA";
-        showResult({
-          type: found ? "found" : "not-found",
-          icon: found ? "🎉" : "🌼",
-          label: found ? "Yeay, kata ini ada!" : "Belum ada di kamus",
-          word: data.kata,
-          message: found
-            ? "Kata ini bisa kamu pakai. Yuk, lanjutkan permainan!"
-            : "Kata ini belum ditemukan. Coba kata lain dan lanjut bermain!"
-        });
+        updateView(data);
       } catch {
-        showResult({
-          type: "error",
-          icon: "📡",
-          label: "Koneksi terputus",
-          word: text,
-          message: "Kamus belum bisa dihubungi. Periksa koneksi internetmu, lalu coba lagi."
-        });
+        setStatus("Kamus tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.", true);
+        resultsMeta.textContent = "Terjadi gangguan saat memuat hasil.";
       } finally {
-        button.disabled = false;
-        button.innerHTML = 'Cari kata <span aria-hidden="true">→</span>';
+        searchButton.disabled = false;
+        searchButton.querySelector("span").textContent = "Cari kata";
       }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      search(0);
     });
 
-    document.querySelectorAll(".example-word").forEach((example) => {
-      example.addEventListener("click", () => {
-        input.value = example.textContent;
+    input.addEventListener("input", () => {
+      clearButton.hidden = input.value.length === 0;
+    });
+
+    clearButton.addEventListener("click", () => {
+      input.value = "";
+      clearButton.hidden = true;
+      input.focus();
+      search(0);
+    });
+
+    modeButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        state.mode = button.dataset.mode;
+        modeButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        searchHelp.textContent = modeDescriptions[state.mode];
+        if (input.value.trim()) search(0);
+      });
+    });
+
+    document.querySelectorAll(".suggestion").forEach((button) => {
+      button.addEventListener("click", () => {
+        input.value = button.dataset.query;
+        clearButton.hidden = false;
         form.requestSubmit();
       });
     });
+
+    previousButton.addEventListener("click", () => search(Math.max(0, state.offset - PAGE_SIZE)));
+    nextButton.addEventListener("click", () => search(state.offset + PAGE_SIZE));
+    sortSelect.addEventListener("change", () => {
+      state.sort = sortSelect.value;
+      if (input.value.trim()) search(0);
+    });
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(state.results.join("\n"));
+        copyButton.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Tersalin</span>';
+        window.setTimeout(() => {
+          copyButton.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Salin halaman</span>';
+        }, 1500);
+      } catch {
+        resultsMeta.textContent = "Tidak dapat menyalin. Coba pilih kata secara manual.";
+      }
+    });
+
+    fetch("/api/stats")
+      .then((response) => {
+        if (!response.ok) throw new Error("Stats request failed");
+        return response.json();
+      })
+      .then((data) => {
+        dictionaryCount.textContent = `${data.total_kata.toLocaleString("id-ID")} kata`;
+      })
+      .catch(() => {
+        dictionaryCount.textContent = "Kamus kata";
+      });
   </script>
 </body>
 </html>

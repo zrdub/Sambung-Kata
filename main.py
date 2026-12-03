@@ -1,9 +1,12 @@
 
+from bisect import bisect_left
+from itertools import islice
 from pathlib import Path
 import re
 import unicodedata
+from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -60,6 +63,7 @@ def load_words() -> set[str]:
 
 
 WORDS = load_words()
+WORD_LIST = sorted(WORDS)
 
 
 @app.get("/")
@@ -105,6 +109,69 @@ def check_word(request: Request, text: str | None = None):
         "kata": text.strip(),
         "hasil": hasil,
         "creator": CREATOR
+    }
+
+
+@app.get("/api/kamus/cari")
+@limiter.limit("30/minute")
+def search_words(
+    request: Request,
+    text: str,
+    mode: Literal["prefix", "suffix", "contains", "both"] = "prefix",
+    sort: Literal["az", "shortest", "longest"] = "az",
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+):
+    if not text.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Masukkan huruf atau kata untuk mencari"
+        )
+
+    if len(text) > MAX_TEXT_LENGTH:
+        raise HTTPException(
+            status_code=400,
+            detail="Panjang pencarian maksimal 100 karakter"
+        )
+
+    query = normalize_word(text)
+
+    if not WORD_PATTERN.fullmatch(query):
+        raise HTTPException(
+            status_code=400,
+            detail="Gunakan huruf tanpa spasi, angka, atau simbol lain"
+        )
+
+    if mode == "prefix":
+        start = bisect_left(WORD_LIST, query)
+        matches = []
+        for word in islice(WORD_LIST, start, None):
+            if not word.startswith(query):
+                break
+            matches.append(word)
+    elif mode == "suffix":
+        matches = [word for word in WORD_LIST if word.endswith(query)]
+    elif mode == "both":
+        matches = [
+            word for word in WORD_LIST
+            if word.startswith(query) and word.endswith(query)
+        ]
+    else:
+        matches = [word for word in WORD_LIST if query in word]
+
+    if sort == "shortest":
+        matches.sort(key=lambda word: (len(word), word))
+    elif sort == "longest":
+        matches.sort(key=lambda word: (-len(word), word))
+
+    return {
+        "kata": query,
+        "mode": mode,
+        "sort": sort,
+        "total": len(matches),
+        "limit": limit,
+        "offset": offset,
+        "hasil": matches[offset:offset + limit]
     }
 
 
