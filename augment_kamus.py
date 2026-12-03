@@ -28,17 +28,123 @@ WIKIDATA_URL = (
     "https://www.wikidata.org/w/api.php?action=wbgetentities"
     "&ids=Q2717258&props=labels&languages=id&format=json"
 )
+WORDFREQ_URL = (
+    "https://raw.githubusercontent.com/rspeer/wordfreq/"
+    "master/wordfreq/data/large_en.msgpack.gz"
+)
 
 KAIKKI_FILE = SOURCE_DIR / "kaikki-indonesia.jsonl.gz"
 HUNSPELL_FILE = SOURCE_DIR / "hunspell-id.dic"
 WORDNET_FILE = SOURCE_DIR / "wordnet-bahasa-indonesia.tab"
 WIKIDATA_FILE = SOURCE_DIR / "wikidata-ixora.json"
+WORDFREQ_FILE = SOURCE_DIR / "wordfreq-large-en.msgpack.gz"
 
 WORD_PATTERN = re.compile(
     r"[^\W\d_]+(?:[-'’][^\W\d_]+)*",
     re.UNICODE
 )
 ASCII_WORD_PATTERN = re.compile(r"[a-z]+")
+MIN_ENGLISH_ZIPF = 1.3
+TARGET_WORD_COUNT = 300_000
+NONCANONICAL_ROMAN_NUMERALS = {"iix"}
+ROMAN_VALUES = (
+    (1000, "m"), (900, "cm"), (500, "d"), (400, "cd"),
+    (100, "c"), (90, "xc"), (50, "l"), (40, "xl"),
+    (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i"),
+)
+
+
+class MessagePackReader:
+    def __init__(self, data: bytes):
+        self.data = data
+        self.offset = 0
+
+    def _take(self, size: int) -> bytes:
+        end = self.offset + size
+        if end > len(self.data):
+            raise ValueError("File wordfreq terpotong.")
+        value = self.data[self.offset:end]
+        self.offset = end
+        return value
+
+    def _read_size(self, size: int) -> int:
+        return int.from_bytes(self._take(size), "big")
+
+    def _read_string(self, size: int) -> str:
+        return self._take(size).decode("utf-8")
+
+    def read(self) -> object:
+        marker = self._read_size(1)
+
+        if marker <= 0x7F:
+            return marker
+        if marker >= 0xE0:
+            return marker - 0x100
+        if 0x80 <= marker <= 0x8F:
+            return {
+                self.read(): self.read()
+                for _ in range(marker & 0x0F)
+            }
+        if 0x90 <= marker <= 0x9F:
+            return [self.read() for _ in range(marker & 0x0F)]
+        if 0xA0 <= marker <= 0xBF:
+            return self._read_string(marker & 0x1F)
+
+        if marker == 0xC0:
+            return None
+        if marker == 0xC2:
+            return False
+        if marker == 0xC3:
+            return True
+        if marker in (0xCC, 0xCD, 0xCE, 0xCF):
+            return self._read_size({0xCC: 1, 0xCD: 2, 0xCE: 4, 0xCF: 8}[marker])
+        if marker in (0xD0, 0xD1, 0xD2, 0xD3):
+            size = {0xD0: 1, 0xD1: 2, 0xD2: 4, 0xD3: 8}[marker]
+            return int.from_bytes(self._take(size), "big", signed=True)
+
+        string_sizes = {0xD9: 1, 0xDA: 2, 0xDB: 4}
+        if marker in string_sizes:
+            return self._read_string(self._read_size(string_sizes[marker]))
+
+        array_sizes = {0xDC: 2, 0xDD: 4}
+        if marker in array_sizes:
+            size = self._read_size(array_sizes[marker])
+            return [self.read() for _ in range(size)]
+
+        map_sizes = {0xDE: 2, 0xDF: 4}
+        if marker in map_sizes:
+            size = self._read_size(map_sizes[marker])
+            return {self.read(): self.read() for _ in range(size)}
+
+        raise ValueError(f"Format wordfreq tidak didukung: 0x{marker:02x}")
+
+
+def load_wordfreq_bins(source_file: Path) -> list[list[str]]:
+    with gzip.open(source_file, "rb") as file:
+        reader = MessagePackReader(file.read())
+
+    packed_data = reader.read()
+    if reader.offset != len(reader.data):
+        raise ValueError("Ada data tambahan di file wordfreq.")
+    if not isinstance(packed_data, list) or not packed_data:
+        raise ValueError("Format data wordfreq tidak valid.")
+
+    header = packed_data[0]
+    if not isinstance(header, dict) or header.get("format") != "cB" or header.get("version") != 1:
+        raise ValueError("Versi format wordfreq tidak didukung.")
+
+    bins = packed_data[1:]
+    if not all(isinstance(words, list) for words in bins):
+        raise ValueError("Bin wordfreq tidak valid.")
+    return bins
+
+
+def roman_numeral(number: int) -> str:
+    result = []
+    for value, numeral in ROMAN_VALUES:
+        count, number = divmod(number, value)
+        result.extend([numeral] * count)
+    return "".join(result)
 
 
 def normalize_word(value: str) -> str:
@@ -124,11 +230,14 @@ def main():
     hunspell_path = download_source(HUNSPELL_FILE, HUNSPELL_URL)
     wordnet_path = download_source(WORDNET_FILE, WORDNET_URL)
     wikidata_path = download_source(WIKIDATA_FILE, WIKIDATA_URL)
+    wordfreq_path = download_source(WORDFREQ_FILE, WORDFREQ_URL)
     source_stats = {
         "kaikki": {"entries": 0, "added": 0},
         "hunspell": {"entries": 0, "added": 0},
         "wordnet": {"entries": 0, "added": 0},
         "wikidata": {"entries": 0, "added": 0},
+        "english": {"entries": 0, "added": 0},
+        "roman": {"entries": 0, "added": 0},
     }
     invalid_lines = 0
 
@@ -208,6 +317,24 @@ def main():
             if add_word(words, lemma):
                 source_stats["wordnet"]["added"] += 1
 
+    print("Memproses kata Inggris berdasarkan frekuensi...")
+
+    for bin_index, english_words in enumerate(load_wordfreq_bins(wordfreq_path)):
+        if 9 - bin_index / 100 < MIN_ENGLISH_ZIPF:
+            continue
+        for candidate in english_words:
+            if not isinstance(candidate, str):
+                continue
+            word = candidate.casefold()
+            if (
+                not ASCII_WORD_PATTERN.fullmatch(word)
+                or word in NONCANONICAL_ROMAN_NUMERALS
+            ):
+                continue
+            source_stats["english"]["entries"] += 1
+            if add_word(words, word):
+                source_stats["english"]["added"] += 1
+
     print("Memproses istilah Wikidata...")
 
     wikidata = json.loads(wikidata_path.read_text(encoding="utf-8"))
@@ -223,6 +350,13 @@ def main():
     source_stats["wikidata"]["entries"] = 1
     if add_word(words, ixora_label):
         source_stats["wikidata"]["added"] = 1
+
+    print("Menambahkan angka Romawi baku...")
+
+    for number in range(1, 4000):
+        source_stats["roman"]["entries"] += 1
+        if add_word(words, roman_numeral(number)):
+            source_stats["roman"]["added"] += 1
 
     WORDS_FILE.write_text(
         "\n".join(sorted(words)) + "\n",
@@ -241,12 +375,16 @@ def main():
 - **Hunspell-ID** — [`id_ID.dic`](https://github.com/shuLhan/hunspell-id/blob/main/id_ID.dic), [LGPL-3.0-or-later](https://github.com/shuLhan/hunspell-id/blob/main/COPYING). Sumber menyebut daftar lema diperiksa menggunakan KBBI edisi 3. Hanya lema satu kata yang seluruhnya terdiri dari huruf `a-z` yang diimpor.
 - **WordNet Bahasa Indonesia** — [`wn-data-ind.tab`](https://github.com/omwn/omw-data/blob/main/wns/msa/wn-data-ind.tab), [MIT](https://github.com/omwn/omw-data/blob/main/wns/msa/LICENSE). Hanya lema `ind:lemma` satu kata yang seluruhnya terdiri dari huruf `a-z` yang diimpor. Lihat juga sitasi WordNet Bahasa oleh Noor, Sapuan, dan Bond (2011) di repositori sumber.
 - **Wikidata** — label Indonesia untuk [Ixora (Q2717258)](https://www.wikidata.org/wiki/Q2717258), digunakan sebagai nama genus tumbuhan; data Wikidata tersedia di bawah [CC0](https://www.wikidata.org/wiki/Wikidata:Copyright).
+- **wordfreq (Inggris)** — [daftar frekuensi `large_en`](https://github.com/rspeer/wordfreq/blob/master/wordfreq/data/large_en.msgpack.gz), snapshot penggunaan bahasa hingga 2021. Dipilih kata dengan frekuensi Zipf minimal {MIN_ENGLISH_ZIPF}; datanya CC BY-SA 4.0. Beri atribusi kepada Robyn Speer dan penulis SUBTLEX, serta pertahankan pemberitahuan sumber pada [NOTICE](https://github.com/rspeer/wordfreq/blob/master/NOTICE.md).
+- **Angka Romawi** — dibangkitkan dengan notasi baku untuk bilangan 1–3999. Bentuk tidak baku seperti `iix` tidak ditambahkan sebagai angka Romawi.
 
 Tanggal pemrosesan: {datetime.now(timezone.utc).date().isoformat()}
 Entri Kaikki diproses: {source_stats["kaikki"]["entries"]}
 Entri Hunspell-ID diproses: {source_stats["hunspell"]["entries"]}
 Entri WordNet Bahasa diproses: {source_stats["wordnet"]["entries"]}
 Entri Wikidata diproses: {source_stats["wikidata"]["entries"]}
+Kata Inggris lolos frekuensi diproses: {source_stats["english"]["entries"]}
+Angka Romawi baku diproses: {source_stats["roman"]["entries"]}
 Total entri sumber diproses: {entries_processed}
 Jumlah kata unik hasil gabungan: {len(words)}
 
@@ -268,6 +406,10 @@ Periksa lisensi sumber-sumber tersebut sebelum penggunaan atau distribusi lebih 
     print(f"Kata baru WordNet     : {source_stats['wordnet']['added']:,}")
     print(f"Entri Wikidata diproses: {source_stats['wikidata']['entries']:,}")
     print(f"Kata baru Wikidata    : {source_stats['wikidata']['added']:,}")
+    print(f"Kata Inggris frekuensi: {source_stats['english']['entries']:,}")
+    print(f"Kata baru Inggris     : {source_stats['english']['added']:,}")
+    print(f"Angka Romawi diproses : {source_stats['roman']['entries']:,}")
+    print(f"Angka Romawi baru     : {source_stats['roman']['added']:,}")
     print(f"Total entri diproses  : {entries_processed:,}")
     print(f"Kata unik sebelumnya  : {initial_total:,}")
     print(f"Kata baru ditambahkan : {new_words:,}")
@@ -277,13 +419,10 @@ Periksa lisensi sumber-sumber tersebut sebelum penggunaan atau distribusi lebih 
     print("Catatan sumber         : DATA_SOURCES.md")
     print("======================================")
 
-    if len(words) > 108000:
-        print("BERHASIL: Target lebih dari 108.000 kata tercapai.")
+    if len(words) >= TARGET_WORD_COUNT:
+        print(f"BERHASIL: Target {TARGET_WORD_COUNT:,} kata tercapai.")
     else:
-        print(
-            "Target belum tercapai. "
-            "Perlu sumber tambahan yang sesuai."
-        )
+        print(f"Target belum tercapai: {len(words):,}/{TARGET_WORD_COUNT:,} kata.")
 
 
 if __name__ == "__main__":
