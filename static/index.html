@@ -692,7 +692,7 @@
           <button class="clear-button" id="clear-button" type="button" aria-label="Hapus pencarian" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
           <button class="submit-button" id="search-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Cari kata</span></button>
         </form>
-        <p class="search-help" id="search-help"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg><span>Cari semua kata yang diawali huruf yang kamu masukkan.</span></p>
+        <p class="search-help" id="search-help"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg><span>Hasil diperbarui otomatis saat kamu mengetik.</span></p>
         <div class="suggestions" aria-label="Contoh pencarian">
           <span>Contoh:</span>
           <button class="suggestion" type="button" data-query="ka">ka</button>
@@ -796,13 +796,16 @@
     const sortSelect = document.querySelector("#sort-select");
 
     const modeDescriptions = {
-      prefix: "Cari semua kata yang diawali huruf yang kamu masukkan.",
-      suffix: "Cari semua kata yang diakhiri huruf yang kamu masukkan.",
-      contains: "Cari semua kata yang memiliki huruf tersebut di bagian mana pun.",
-      both: "Cari kata yang diawali sekaligus diakhiri dengan teks yang sama."
+      prefix: "Hasil diperbarui otomatis untuk kata yang diawali huruf yang kamu masukkan.",
+      suffix: "Hasil diperbarui otomatis untuk kata yang diakhiri huruf yang kamu masukkan.",
+      contains: "Hasil diperbarui otomatis untuk kata yang mengandung huruf tersebut.",
+      both: "Hasil diperbarui otomatis untuk kata dengan awalan dan akhiran yang sama."
     };
 
     const state = { mode: "prefix", sort: "az", query: "", offset: 0, total: 0, results: [] };
+    let searchTimer;
+    let activeSearch;
+    let searchRequestId = 0;
 
     function setStatus(message, isError = false) {
       resultsStatus.textContent = message;
@@ -861,8 +864,13 @@
     }
 
     async function search(offset = 0) {
+      window.clearTimeout(searchTimer);
       const query = input.value.trim();
       if (!query) {
+        activeSearch?.abort();
+        searchRequestId += 1;
+        searchButton.disabled = false;
+        searchButton.querySelector("span").textContent = "Cari kata";
         state.query = "";
         state.offset = 0;
         resultsMeta.textContent = "Masukkan huruf untuk melihat hasil dari kamus.";
@@ -878,6 +886,9 @@
 
       state.query = query.normalize("NFC").toLocaleLowerCase("id-ID");
       state.offset = offset;
+      activeSearch?.abort();
+      activeSearch = new AbortController();
+      const requestId = ++searchRequestId;
       searchButton.disabled = true;
       searchButton.querySelector("span").textContent = "Mencari...";
       setStatus("Sedang mencari kata...");
@@ -891,8 +902,9 @@
       });
 
       try {
-        const response = await fetch(`/api/kamus/cari?${params}`);
+        const response = await fetch(`/api/kamus/cari?${params}`, { signal: activeSearch.signal });
         const data = await response.json();
+        if (requestId !== searchRequestId) return;
         if (!response.ok) {
           setStatus(data.detail || "Pencarian gagal. Silakan coba lagi.", true);
           resultsMeta.textContent = "Periksa teks pencarianmu.";
@@ -900,11 +912,15 @@
         }
         updateView(data);
       } catch {
-        setStatus("Kamus tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.", true);
-        resultsMeta.textContent = "Terjadi gangguan saat memuat hasil.";
+        if (requestId === searchRequestId) {
+          setStatus("Kamus tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.", true);
+          resultsMeta.textContent = "Terjadi gangguan saat memuat hasil.";
+        }
       } finally {
-        searchButton.disabled = false;
-        searchButton.querySelector("span").textContent = "Cari kata";
+        if (requestId === searchRequestId) {
+          searchButton.disabled = false;
+          searchButton.querySelector("span").textContent = "Cari kata";
+        }
       }
     }
 
@@ -915,11 +931,23 @@
 
     input.addEventListener("input", () => {
       clearButton.hidden = input.value.length === 0;
+      window.clearTimeout(searchTimer);
+      activeSearch?.abort();
+      searchRequestId += 1;
+      searchButton.disabled = false;
+      searchButton.querySelector("span").textContent = "Cari kata";
+      if (!input.value.trim()) {
+        search(0);
+        return;
+      }
+      setStatus("Mengetik... hasil akan diperbarui otomatis.");
+      searchTimer = window.setTimeout(() => search(0), 350);
     });
 
     clearButton.addEventListener("click", () => {
       input.value = "";
       clearButton.hidden = true;
+      window.clearTimeout(searchTimer);
       input.focus();
       search(0);
     });

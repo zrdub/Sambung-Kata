@@ -21,6 +21,7 @@ WORD_PATTERN = re.compile(
     r"^[^\W\d_]+(?:[-'’][^\W\d_]+)*$",
     re.UNICODE
 )
+SEARCHABLE_WORD_PATTERN = re.compile(r"^[a-z]+$")
 
 limiter = Limiter(key_func=get_remote_address)
 
@@ -148,16 +149,25 @@ def search_words(
         for word in islice(WORD_LIST, start, None):
             if not word.startswith(query):
                 break
-            matches.append(word)
+            if SEARCHABLE_WORD_PATTERN.fullmatch(word):
+                matches.append(word)
     elif mode == "suffix":
-        matches = [word for word in WORD_LIST if word.endswith(query)]
+        matches = [
+            word for word in WORD_LIST
+            if SEARCHABLE_WORD_PATTERN.fullmatch(word) and word.endswith(query)
+        ]
     elif mode == "both":
         matches = [
             word for word in WORD_LIST
-            if word.startswith(query) and word.endswith(query)
+            if SEARCHABLE_WORD_PATTERN.fullmatch(word)
+            and word.startswith(query)
+            and word.endswith(query)
         ]
     else:
-        matches = [word for word in WORD_LIST if query in word]
+        matches = [
+            word for word in WORD_LIST
+            if SEARCHABLE_WORD_PATTERN.fullmatch(word) and query in word
+        ]
 
     if sort == "shortest":
         matches.sort(key=lambda word: (len(word), word))
